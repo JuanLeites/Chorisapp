@@ -2,10 +2,7 @@
 require_once __DIR__ . '/../config.php';
 ?>
 <div class="sidebar p-3 text-light d-none d-lg-block" style="width:250px;">
-    <div class="mb-4">
-        <h5 class="text-white">Grocery POS</h5>
-        <small class="text-muted">Neo-minimalista</small>
-    </div>
+    <!-- Título mostrado en el navbar; evitar duplicado aquí -->
     <ul class="nav nav-pills flex-column">
         <li class="nav-item"><a class="nav-link text-white" href="<?= BASE_URL ?>/pages/dashboard.php">Dashboard</a></li>
         <li class="nav-item"><a class="nav-link text-white" href="<?= BASE_URL ?>/pages/productos.php">Productos</a></li>

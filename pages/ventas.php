@@ -93,21 +93,27 @@ $recent_sales = $db->query('SELECT s.*, u.username FROM sales s LEFT JOIN users 
               <div class="row g-2" id="productCards">
                 <?php foreach($products as $p): ?>
                   <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card p-2 hover-scale" style="cursor:pointer;"
-                         data-id="<?= $p['id'] ?>"
-                         data-price="<?= $p['price'] ?>"
-                         data-name="<?= h($p['name']) ?>"
-                         data-haspromo="<?= $p['has_promo'] ?>"
-                         data-promoprice="<?= $p['promo_price'] ?>"
-                         data-promomin="<?= $p['promo_min_qty'] ?>"
-                         onclick="addProductFromCard(this)">
-                       <div class="d-flex justify-content-between align-items-start">
-                         <div>
-                           <strong><?= h($p['name']) ?></strong>
-                           <div class="small text-muted"><?= number_format($p['price'],2) ?> <?= $p['has_promo'] ? '<span class="badge bg-info ms-1">Promo</span>' : '' ?></div>
-                         </div>
-                         <div class="text-end"><span class="badge bg-primary">+</span></div>
-                       </div>
+                    <div class="product-card" style="cursor:pointer;"
+                          data-id="<?= $p['id'] ?>"
+                          data-price="<?= $p['price'] ?>"
+                          data-name="<?= h($p['name']) ?>"
+                          data-haspromo="<?= $p['has_promo'] ?>"
+                          data-promoprice="<?= $p['promo_price'] ?>"
+                          data-promomin="<?= $p['promo_min_qty'] ?>"
+                          onclick="addProductFromCard(this)">
+                      <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                          <div class="name"><?= h($p['name']) ?></div>
+                          <div class="small text-muted"><?= number_format($p['price'],2) ?> <span class="price ms-2"><?= number_format($p['price'],2) ?></span></div>
+                        </div>
+                        <div class="text-end">
+                          <?php if ($p['has_promo']): ?>
+                            <div class="badge-promo">Promo</div>
+                          <?php else: ?>
+                            <div class="badge bg-primary">+</div>
+                          <?php endif; ?>
+                        </div>
+                      </div>
                      </div>
                    </div>
                  <?php endforeach; ?>
@@ -271,7 +277,10 @@ function addProductFromCard(node){
    recalc();
  }
  function changeQty(idx, delta){
-   items[idx].qty = Math.max(1, items[idx].qty + delta);
+  if (items[idx].qty + delta <= 0) { // si disminuye por debajo de 1, eliminar
+    removeItem(idx); return;
+  }
+  items[idx].qty = Math.max(1, items[idx].qty + delta);
    recalc();
  }
  function setQty(idx, v){ items[idx].qty = Math.max(1, parseInt(v)||1); recalc(); }

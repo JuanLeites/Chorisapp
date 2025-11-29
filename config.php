@@ -2,8 +2,21 @@
 // Configuración principal
 session_start();
 
-// Cambia BASE_URL si tu carpeta es diferente
-define('BASE_URL', '/choris/grocery_pos');
+// Detecta automaticamente la ruta base de la aplicación respecto al DOCUMENT_ROOT.
+// Usa la ubicación real de este archivo (`config.php`) para no depender de la ruta
+// del script solicitado (evita que includes cambien la base cuando se cargan desde
+// subcarpetas como `/pages`).
+$docRoot = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
+$appDir = str_replace('\\', '/', realpath(__DIR__));
+$base = str_replace($docRoot, '', $appDir);
+$base = str_replace('\\', '/', $base);
+$base = rtrim($base, '/');
+if ($base === '') {
+    $base = '';
+} else {
+    $base = '/' . ltrim($base, '/');
+}
+define('BASE_URL', $base);
 
 // PDO database connection
 function get_db() {

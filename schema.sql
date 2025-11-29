@@ -22,7 +22,6 @@ CREATE TABLE IF NOT EXISTS materials (
   name VARCHAR(255) NOT NULL,
   unit VARCHAR(50) NOT NULL,
   stock DECIMAL(12,4) NOT NULL DEFAULT 0,
-  unit_price DECIMAL(14,4) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -34,9 +33,12 @@ CREATE TABLE IF NOT EXISTS material_purchases (
   unit_price DECIMAL(12,4) NOT NULL,
   total_price DECIMAL(14,4) NOT NULL,
   user_id INT NULL,
+  status ENUM('paid','pending') NOT NULL DEFAULT 'paid',
+  paid_at DATETIME NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   INDEX (material_id),
   INDEX (user_id),
+  INDEX (status),
   CONSTRAINT fk_mp_material FOREIGN KEY (material_id) REFERENCES materials(id) ON DELETE CASCADE,
   CONSTRAINT fk_mp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -39,6 +39,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    // AJAX handler: actualizar cantidad de receta
+    if (isset($_POST['update_recipe_ajax'])) {
+        $rid = intval($_POST['recipe_id']);
+        $qty = floatval($_POST['quantity']);
+        if ($rid <= 0 || $qty <= 0) {
+            header('Content-Type: application/json'); echo json_encode(['success'=>false,'message'=>'Datos inválidos']); exit;
+        }
+        $stmt = $db->prepare('UPDATE product_recipe SET quantity = ? WHERE id = ?');
+        $stmt->execute([$qty, $rid]);
+        header('Content-Type: application/json'); echo json_encode(['success'=>true,'quantity'=>$qty]); exit;
+    }
+
+    // AJAX handler: eliminar item de receta
+    if (isset($_POST['delete_recipe_ajax'])) {
+        $rid = intval($_POST['recipe_id']);
+        if ($rid <= 0) { header('Content-Type: application/json'); echo json_encode(['success'=>false]); exit; }
+        $stmt = $db->prepare('DELETE FROM product_recipe WHERE id = ?');
+        $stmt->execute([$rid]);
+        header('Content-Type: application/json'); echo json_encode(['success'=>true]); exit;
+    }
+
     if (isset($_POST['add_recipe'])) {
         $product_id = intval($_POST['product_id']);
         $material_id = intval($_POST['material_id']);
@@ -131,7 +152,13 @@ $materials = $db->query('SELECT * FROM materials ORDER BY name')->fetchAll();
                             $stmt = $db->prepare('SELECT r.*, m.name, m.unit FROM product_recipe r JOIN materials m ON m.id = r.material_id WHERE r.product_id = ?');
                             $stmt->execute([$p['id']]);
                             $rec = $stmt->fetchAll();
-                            foreach($rec as $r) echo '<li>' . h($r['name']) . ' - ' . h($r['quantity']) . ' ' . h($r['unit']) . '</li>';
+                            foreach($rec as $r) {
+                                echo '<li data-recipe-id="' . $r['id'] . '">'
+                                  . h($r['name']) . ' - <span class="rec-qty">' . h($r['quantity']) . '</span> ' . h($r['unit'])
+                                  . ' <button class="btn btn-sm btn-outline-secondary ms-2 btn-edit-recipe" data-rid="' . $r['id'] . '" data-qty="' . h($r['quantity']) . '">Editar</button>'
+                                  . ' <button class="btn btn-sm btn-outline-danger ms-1 btn-delete-recipe" data-rid="' . $r['id'] . '">Eliminar</button>'
+                                  . '</li>';
+                            }
                             ?>
                           </ul>
                         </div>
@@ -179,6 +206,43 @@ $(function(){
       setTimeout(function(){ alert.alert('close'); }, 4000);
     });
   });
+});
+
+// handler para editar cantidad de receta
+$(document).on('click', '.btn-edit-recipe', function(e){
+    e.preventDefault();
+    var btn = $(this);
+    var rid = btn.data('rid');
+    var current = parseFloat(btn.data('qty')) || 0;
+    var val = prompt('Nueva cantidad:', current);
+    if (val === null) return;
+    val = parseFloat(val);
+    if (isNaN(val) || val <= 0) { alert('Cantidad inválida'); return; }
+    $.post('', {update_recipe_ajax:1, recipe_id: rid, quantity: val}, function(res){
+        if (res && res.success) {
+            btn.data('qty', res.quantity);
+            $('li[data-recipe-id="'+rid+'"] .rec-qty').text(res.quantity);
+            var alert = $('<div class="alert alert-success alert-dismissible fade show mt-2" role="alert">Receta actualizada<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            btn.closest('.collapse').prepend(alert);
+            setTimeout(function(){ alert.alert('close'); }, 3000);
+        } else alert(res.message || 'Error');
+    }, 'json').fail(function(){ alert('Error servidor'); });
+});
+
+// handler eliminar
+$(document).on('click', '.btn-delete-recipe', function(e){
+    e.preventDefault();
+    if (!confirm('Eliminar este item de la receta?')) return;
+    var btn = $(this);
+    var rid = btn.data('rid');
+    $.post('', {delete_recipe_ajax:1, recipe_id: rid}, function(res){
+        if (res && res.success) {
+            $('li[data-recipe-id="'+rid+'"]').remove();
+            var alert = $('<div class="alert alert-success alert-dismissible fade show mt-2" role="alert">Item eliminado<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            btn.closest('.collapse').prepend(alert);
+            setTimeout(function(){ alert.alert('close'); }, 3000);
+        } else alert('Error');
+    }, 'json').fail(function(){ alert('Error servidor'); });
 });
 </script>
 </body>

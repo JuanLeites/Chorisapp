@@ -61,7 +61,7 @@ $materials = $db->query('SELECT * FROM materials ORDER BY name')->fetchAll();
                   <option value="g">g</option>
                   <option value="l">l</option>
                   <option value="ml">ml</option>
-                  <option value="uds">uds</option>
+                  <option value="Unidades">Unidades</option>
                 </select>
               </div>
               <div class="col-md-2"><input name="stock" type="number" step="0.01" class="form-control" placeholder="Stock"></div>
