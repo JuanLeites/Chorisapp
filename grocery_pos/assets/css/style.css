@@ -1,0 +1,70 @@
+/* Neo-minimalista corporativo */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+:root{
+  --sidebar-bg: #1f2937;
+  --page-bg: #f9fafb;
+  --card-bg: #ffffff;
+  --accent: #3b82f6;
+}
+html,body{height:100%;}
+body{
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background: var(--page-bg);
+  color:#0f172a;
+}
+/* Sidebar */
+.sidebar{
+  background: var(--sidebar-bg);
+  min-height:100vh;
+  color: #e6eef8;
+}
+.sidebar a{
+  color: #cfe6ff;
+  text-decoration:none;
+}
+.sidebar .nav-link.active{
+  background: rgba(255,255,255,0.03);
+  border-left: 3px solid var(--accent);
+  color: #fff;
+}
+/* Cards */
+.card{
+  background: var(--card-bg);
+  border-radius: 1rem; /* rounded-xl */
+  box-shadow: 0 6px 18px rgba(15,23,42,0.06); /* soft-shadow */
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.card:hover{
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(15,23,42,0.08);
+}
+.btn-primary{
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.btn-primary:hover{
+  background: #2563eb;
+  border-color:#2563eb;
+  transform: scale(1.02);
+}
+.table thead th{border-bottom:0;}
+.rounded-xl{border-radius:1rem!important}
+.shadow-lg{box-shadow: 0 10px 30px rgba(15,23,42,0.08)!important}
+/* subtle hover for cards */
+.card .hover-scale:hover{transform:scale(1.05);} 
+
+/* Form
+----------------------------------*/
+.form-control:focus{box-shadow: 0 0 0 .2rem rgba(59,130,246,0.12);border-color:var(--accent);}
+
+/* Receipt print */
+@media print{
+  body *{visibility: hidden}
+  .printable, .printable *{visibility: visible}
+  .printable{position: absolute; left:0; top:0; width:100%;}
+}
+
+/* Responsive tweaks */
+@media (max-width: 991.98px){
+  .sidebar{position:relative;min-height:unset}
+}
